@@ -3,6 +3,8 @@ const form = document.querySelector("form");
 const amount = document.getElementById("amount");
 const expense = document.getElementById("expense");
 const category = document.getElementById("category");
+const expensesQuantity = document.querySelector("aside header p span");
+const expensesTotal = document.querySelector("aside header h2");
 
 const expenseList = document.querySelector("ul");
 
@@ -38,6 +40,8 @@ form.onsubmit = (e) => {
 		created_at: new Date(),
 	};
 	expenseAdd(newExpense);
+	form.reset();
+	expense.focus();
 };
 function expenseAdd(newExpense) {
 	try {
@@ -69,6 +73,7 @@ function expenseAdd(newExpense) {
 
 		expenseItem.append(expenseIcon, expenseInfo, expenseAmount, removeIcon);
 		expenseList.append(expenseItem);
+		updateTotals();
 	} catch (error) {
 		alert("Não foi possível adicionar a despesa.");
 		console.log(error);
@@ -76,7 +81,27 @@ function expenseAdd(newExpense) {
 }
 function updateTotals() {
 	try {
-		const item = expenseList.children.length;
+		const items = expenseList.children;
+		expensesQuantity.textContent = `${items.length} ${items.length > 1 ? "despesas" : "despesa"}`;
+
+		let total = 0;
+		for (let item = 0; item < items.length; item++) {
+			const itemAmount = items[item].querySelector(".expense-amount");
+			let value = itemAmount.textContent.replace(/[^\d,]/g, "").replace(",", ".");
+			if (isNaN(value)) {
+				return alert(
+					"Não foi possível calcular o total. O valor adicionado não parece ser um número",
+				);
+			}
+			value = parseFloat(value);
+			total += value;
+		}
+
+		const symbolBRL = document.createElement("small");
+		symbolBRL.textContent = "R$";
+		total = formatCurrencyBRL(total).toUpperCase().replace("R$", "");
+		expensesTotal.innerHTML = "";
+		expensesTotal.append(symbolBRL, total);
 	} catch (error) {
 		alert("Não foi possível atualizar os totais.");
 		console.log(error);
